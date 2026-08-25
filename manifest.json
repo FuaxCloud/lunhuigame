@@ -1,0 +1,15 @@
+{
+  "name": "轮回幻境 · 第七病栋",
+  "short_name": "轮回幻境",
+  "description": "恐怖无限流 × 恋爱攻略",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d0d12",
+  "theme_color": "#1a1020",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

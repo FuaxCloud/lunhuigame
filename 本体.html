@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>轮回幻境 · 第七病栋</title>
+<meta name="theme-color" content="#1a1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Serif SC",serif;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#1a1020,#000 70%)}
+#phone{position:relative;height:100dvh;width:min(100vw,calc(100dvh*9/16));overflow:hidden;background:#0d0d12;box-shadow:0 0 90px rgba(200,60,40,.25)}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden}
+.screen.on{display:flex}
+#screen-title{justify-content:center;align-items:center;background:linear-gradient(165deg,#1c1428,#0d0a14 55%,#160a08)}
+#screen-title::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(255,120,60,.16),transparent 60%);pointer-events:none}
+.t-logo{font-size:52px;letter-spacing:10px;color:#f0e0c0;text-shadow:0 0 24px rgba(255,120,60,.7);margin-bottom:4px;position:relative}
+.t-sub{font-size:18px;letter-spacing:14px;color:#c96a4a;margin-bottom:14px;position:relative}
+.t-line{width:200px;height:1px;background:linear-gradient(90deg,transparent,#c96a4a,transparent);margin:10px 0 36px;position:relative}
+.t-tip{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#6a5a5a;font-size:12px;letter-spacing:2px;line-height:1.9}
+.menu{display:flex;flex-direction:column;gap:14px;width:78%;position:relative;z-index:2}
+.btn{background:linear-gradient(160deg,rgba(120,50,40,.55),rgba(60,20,16,.7));border:1px solid rgba(255,140,90,.35);color:#f0d8c0;padding:14px 20px;font-size:17px;letter-spacing:6px;border-radius:10px;cursor:pointer;text-align:center;transition:.2s;font-family:inherit;touch-action:manipulation;user-select:none}
+.btn:active{transform:scale(1.02);background:rgba(180,70,50,.7)}
+.btn.small{font-size:13px;letter-spacing:3px;padding:10px}
+#screen-game{background:#0d0d12}
+#topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px;background:linear-gradient(180deg,rgba(0,0,0,.85),transparent);z-index:5;position:relative}
+#dayLabel{font-size:15px;color:#f0d8b0;letter-spacing:3px;text-shadow:0 0 10px rgba(255,120,60,.5)}
+.top-right{display:flex;gap:8px}
+.icon-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#d8c8b0;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer;font-family:inherit;touch-action:manipulation}
+.hearts{display:flex;gap:6px;margin-top:2px;padding:0 12px;position:relative;z-index:2}
+.heart{font-size:11px;color:#8a7a6a;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:20px}
+.heart b{font-weight:400}
+.heart.lin b{color:#f0c98f}.heart.qi b{color:#9fe8c0}.heart.qiu b{color:#ffb08a}
+#portrait{flex:1 1 auto;min-height:40px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;z-index:2;cursor:pointer;padding:0}
+#portrait svg,#portrait img{height:100%;max-height:100%;width:auto;max-width:100%;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))}
+#dialogue{background:linear-gradient(180deg,rgba(10,8,10,.82),rgba(6,4,6,.95));border-top:1px solid rgba(255,160,100,.18);padding:14px 18px 12px;min-height:148px;max-height:34%;display:flex;flex-direction:column;cursor:pointer;position:relative;z-index:2}
+#speaker{font-size:16px;letter-spacing:3px;margin-bottom:6px;font-weight:700;color:#e8dcc8;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#dtext{font-size:16px;line-height:1.75;color:#e8dcc8;min-height:60px;white-space:pre-wrap;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#dtext:after{content:"▌";color:#c96a4a;animation:blink .8s infinite}
+#dtext.done:after{content:""}
+@keyframes blink{50%{opacity:0}}
+#options{display:none;gap:9px;padding:10px 14px 14px;flex-direction:column;background:linear-gradient(0deg,#050305,rgba(6,4,6,.6));border-top:1px solid rgba(255,160,100,.1);position:relative;z-index:2}
+.opt{background:linear-gradient(160deg,rgba(100,50,40,.5),rgba(50,18,14,.7));border:1px solid rgba(255,140,90,.3);color:#f0dcc0;padding:12px 14px;font-size:15px;border-radius:10px;cursor:pointer;font-family:inherit;text-align:left;letter-spacing:1px;transition:.15s;line-height:1.5;touch-action:manipulation;user-select:none}
+.opt:active{transform:scale(.98);background:rgba(160,70,50,.6)}
+#affPop{position:absolute;top:64px;right:14px;z-index:30;color:#ffd9a0;font-size:15px;letter-spacing:2px;text-shadow:0 0 12px rgba(255,140,60,.8);opacity:0;pointer-events:none;transition:all .9s}
+#affPop.show{opacity:1;transform:translateY(-18px)}
+#toast{position:absolute;top:96px;left:50%;transform:translateX(-50%);z-index:70;background:rgba(20,12,10,.92);border:1px solid rgba(255,180,120,.35);color:#ffd9a0;font-size:13px;letter-spacing:2px;padding:8px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:all .6s;white-space:nowrap}
+#toast.show{opacity:1;top:108px}
+#screen-gallery,#screen-endings{background:linear-gradient(170deg,#151020,#0a0710);align-items:center;padding:20px 14px}
+.g-head{font-size:22px;letter-spacing:8px;color:#f0d8b0;margin-bottom:4px}
+.g-sub{font-size:12px;color:#8a7a6a;letter-spacing:2px;margin-bottom:16px}
+.g-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;overflow-y:auto;padding-bottom:10px}
+.g-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,180,120,.18);border-radius:12px;overflow:hidden;transition:.2s;cursor:pointer}
+.g-card:active{transform:scale(.96)}
+.g-card .g-art{height:110px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.g-card .g-art svg,.g-card .g-art img{height:100%;width:auto}
+.g-card .g-name{font-size:13px;text-align:center;padding:6px 2px;color:#e8d8c0;letter-spacing:2px;background:rgba(0,0,0,.4)}
+.g-card.locked .g-art{background:repeating-linear-gradient(45deg,#141018,#1a1420 10px)}
+.g-card.locked .g-name{color:#5a4a5a}
+.g-card .g-desc{font-size:11px;color:#9a8a7a;line-height:1.6;padding:6px 8px;border-top:1px solid rgba(255,180,120,.1)}
+#profile,#clues{position:absolute;inset:0;background:linear-gradient(170deg,#161020,#0a0710);z-index:60;display:none;flex-direction:column;overflow:hidden}
+#profile.on,#clues.on{display:flex}
+#clues{z-index:65}
+.p-top{display:flex;justify-content:flex-end;padding:10px 12px;background:rgba(0,0,0,.4)}
+.p-close{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,180,120,.4);color:#f0d8b0;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;background:rgba(120,50,40,.4);font-family:inherit}
+.p-scroll{flex:1;overflow-y:auto;padding:2px 20px 30px}
+.p-art{display:flex;justify-content:center;align-items:flex-end;height:260px}
+.p-art svg,.p-art img{height:100%;width:auto;filter:drop-shadow(0 8px 30px rgba(0,0,0,.6))}
+.p-name{font-size:26px;color:#f0d8b0;letter-spacing:6px;text-align:center;margin-top:4px}
+.p-role{font-size:13px;color:#c96a4a;letter-spacing:3px;text-align:center;margin:6px 0 8px}
+.p-line{height:1px;background:linear-gradient(90deg,transparent,#c96a4a,transparent);margin:6px 0 16px}
+.p-sec{margin-bottom:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,180,120,.12);border-radius:10px;padding:10px 14px}
+.p-h{font-size:13px;color:#c96a4a;letter-spacing:4px;margin-bottom:6px}
+.p-t{font-size:14px;line-height:1.8;color:#d8c8b0;white-space:pre-wrap}
+.clue-item{background:rgba(255,255,255,.04);border-left:3px solid #c96a4a;border-radius:8px;padding:10px 12px;font-size:14px;color:#d8c8b0;line-height:1.7;margin-bottom:8px}
+.clue-item.ded{border-left-color:#9fe8c0}
+#screen-ending{background:#0d0a10;align-items:center;overflow-y:auto}
+#eArt{width:100%;max-height:44%;display:flex;justify-content:center;padding-top:10px}
+#eArt svg,#eArt img{height:100%;max-height:280px;width:auto}
+.e-wrap{width:100%;padding:14px 22px 30px}
+#eTag{font-size:13px;color:#c96a4a;letter-spacing:3px;margin-bottom:6px}
+#eTitle{font-size:30px;color:#f0d8b0;letter-spacing:6px;margin-bottom:14px;text-shadow:0 0 20px rgba(255,140,60,.4)}
+.e-para{font-size:15px;line-height:2;color:#d8c8b0;margin-bottom:12px;opacity:0;transition:opacity 1s}
+.e-para.on{opacity:1}
+.e-btns{display:flex;gap:12px;margin-top:18px}
+#pause{position:absolute;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:40}
+#pause.on{display:flex}
+#pause .menu{width:70%}
+.bg-hall{background:linear-gradient(160deg,#1c2430,#0d1116 55%,#05070a)}
+.bg-hall::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 12%,rgba(255,247,214,.18),transparent 45%);pointer-events:none}
+.bg-ward{background:linear-gradient(160deg,#1d2a22,#0a120d)}
+.bg-archive{background:linear-gradient(160deg,#2a2118,#120d08)}
+.bg-night{background:linear-gradient(160deg,#1a0d0d,#050303)}
+.bg-night::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(200,40,20,.22),transparent 60%);pointer-events:none}
+.bg-midnight{background:linear-gradient(160deg,#101a2e,#060a14)}
+.bg-midnight::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 80% 10%,rgba(200,220,255,.1),transparent 40%);pointer-events:none}
+.bg-ruin{background:linear-gradient(160deg,#23201c,#0d0b09)}
+.bg-basement{background:linear-gradient(160deg,#2a140c,#0d0503)}
+.bg-boiler{background:linear-gradient(160deg,#3a1608,#160502)}
+.bg-office{background:linear-gradient(160deg,#2e0d0a,#0f0302)}
+.bg-dawn{background:linear-gradient(160deg,#f2c48a,#e08a5a 45%,#6a2a1a)}
+.bg-dawn::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 80%,rgba(255,240,200,.5),transparent 60%);pointer-events:none}
+.bg-fire{background:linear-gradient(160deg,#4a0e04,#1a0301)}
+.bg-fire::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,rgba(255,80,20,.3),transparent 55%);animation:flick 1.2s infinite;pointer-events:none}
+@keyframes flick{0%,100%{opacity:.5}50%{opacity:1}}
+.bg-void{background:linear-gradient(160deg,#1a1030,#07040d)}
+.bg-end{background:linear-gradient(160deg,#201a14,#0a0705)}
+</style>
+</head>
+<body>
+<div id="phone">
+<div id="screen-title" class="screen on">
+<div class="t-logo">轮回幻境</div>
+<div class="t-sub">第 七 病 栋</div>
+<div class="t-line"></div>
+<div class="menu">
+<div class="btn" onclick="newGame()">进入副本</div>
+<div class="btn" onclick="continueGame()">继续游戏</div>
+<div class="btn" onclick="openGallery()">角色图鉴</div>
+<div class="btn" onclick="openEndings()">结局图鉴</div>
+<div class="btn" onclick="showCopies()">副本进度（已通关：<span id="clearCount">0</span>）</div>
+<div class="btn small" id="soundBtn" onclick="toggleSound()">音效：开</div>
+</div>
+<div class="t-tip">恐怖无限流 × 恋爱攻略 · 9:16 竖屏 · 可添加到手机主屏幕<br>通关不清档 · 更新加副本 · 档案随剧情解锁</div>
+</div>
+<div id="screen-game" class="screen bg-hall">
+<div id="topbar">
+<div id="dayLabel">副本加载中</div>
+<div class="top-right">
+<div class="icon-btn" id="clueBtn" onclick="openClues()">线索 0</div>
+<div class="icon-btn" onclick="saveManual()">存档</div>
+<div class="icon-btn" onclick="openPause()">菜单</div>
+</div>
+</div>
+<div class="hearts">
+<span class="heart lin">林行 <b id="hLin">♥0</b></span>
+<span class="heart qi">祁青 <b id="hQi">♥0</b></span>
+<span class="heart qiu">邱文 <b id="hQiu">♥0</b></span>
+</div>
+<div id="affPop"></div>
+<div id="portrait" onclick="onTapDialogue()"></div>
+<div id="dialogue" onclick="onTapDialogue()">
+<div id="speaker"></div>
+<div id="dtext"></div>
+</div>
+<div id="options"></div>
+</div>
+<div id="screen-gallery" class="screen">
+<div class="g-head">角色图鉴</div>
+<div class="g-sub">点击角色查看档案 · 内容随剧情推进逐步解锁</div>
+<div class="g-grid" id="gGrid"></div>
+<div class="btn small" style="width:60%;margin-top:10px" onclick="showTitle()">返回标题</div>
+</div>
+<div id="screen-endings" class="screen">
+<div class="g-head">结局图鉴</div>
+<div class="g-sub">达成过的结局会解锁 · 全副本共用</div>
+<div class="g-grid" id="eGrid"></div>
+<div class="btn small" style="width:60%;margin-top:10px" onclick="showTitle()">返回标题</div>
+</div>
+<div id="screen-ending" class="screen bg-end">
+<div id="eArt"></div>
+<div class="e-wrap">
+<div id="eTag"></div>
+<div id="eTitle"></div>
+<div id="eParas"></div>
+<div class="e-btns">
+<div class="btn small" style="flex:1" onclick="showTitle()">返回标题</div>
+<div class="btn small" style="flex:1" onclick="openEndings()">结局图鉴</div>
+</div>
+</div>
+</div>
+<div id="pause">
+<div class="btn" onclick="closePause()">继续游戏</div>
+<div class="btn" onclick="saveManual()">保存进度</div>
+<div class="btn" onclick="backTitle()">返回标题</div>
+</div>
+<div id="profile">
+<div class="p-top"><div class="p-close" onclick="closeProfile()">✕</div></div>
+<div class="p-scroll">
+<div class="p-art" id="pArt"></div>
+<div class="p-name" id="pName"></div>
+<div class="p-role" id="pRole"></div>
+<div class="p-line"></div>
+<div class="p-sec"><div class="p-h">性 格</div><div class="p-t" id="pPersonality"></div></div>
+<div class="p-sec"><div class="p-h">喜 好</div><div class="p-t" id="pLikes"></div></div>
+<div class="p-sec"><div class="p-h">厌 恶</div><div class="p-t" id="pDislikes"></div></div>
+<div class="p-sec"><div class="p-h">习 惯</div><div class="p-t" id="pHabits"></div></div>
+<div class="p-sec"><div class="p-h">对主控的印象</div><div class="p-t" id="pImpression"></div></div>
+</div>
+</div>
+<div id="clues">
+<div class="p-top"><div class="p-close" onclick="closeClues()">✕</div></div>
+<div class="p-scroll">
+<div class="g-head" style="text-align:center;margin-top:6px">线索记录</div>
+<div class="g-sub" style="text-align:center">随剧情自动更新 · 当前共 <b id="clueCount">0</b> 条</div>
+<div id="clueList"></div>
+</div>
+</div>
+<div id="toast"></div>
+</div>
+<script>
+window.onerror=function(m){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#c00;color:#fff;font-size:12px;padding:8px;z-index:9999;white-space:pre-wrap';d.textContent='⚠ JS错误: '+m;document.body.appendChild(d);};
+/* ============ 立绘生成：Q版圆头 · 无脖子无头发 · 仅瞳色特征 ============ */
+function P(o){
+ var iris=o.iris||'#666',eyes;
+ if(o.eye==='white'){eyes='<circle cx="246" cy="272" r="21" fill="#f0f0ea"/><circle cx="354" cy="272" r="21" fill="#f0f0ea"/><circle cx="246" cy="272" r="4" fill="#1a1412"/><circle cx="354" cy="272" r="4" fill="#1a1412"/>';}
+ else if(o.eye==='mad'){eyes='<circle cx="246" cy="272" r="21" fill="#120302"/><circle cx="354" cy="272" r="21" fill="#120302"/><circle cx="246" cy="272" r="6.5" fill="#ff2222"/><circle cx="354" cy="272" r="6.5" fill="#ff2222"/>';}
+ else{eyes='<circle cx="246" cy="272" r="22" fill="'+iris+'"/><circle cx="354" cy="272" r="22" fill="'+iris+'"/><circle cx="242" cy="266" r="7" fill="#fff" opacity=".9"/><circle cx="350" cy="266" r="7" fill="#fff" opacity=".9"/><circle cx="250" cy="278" r="3.6" fill="#1a120a"/><circle cx="358" cy="278" r="3.6" fill="#1a120a"/>';}
+ var mouth='<path d="M287 328 q13 9 26 0" stroke="#c09080" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ var blush='<ellipse cx="226" cy="310" rx="15" ry="9" fill="#ff9a8a" opacity=".4"/><ellipse cx="374" cy="310" rx="15" ry="9" fill="#ff9a8a" opacity=".4"/>';
+ var body=o.body||'<rect x="185" y="380" width="230" height="380" rx="75" fill="'+o.coat+'"/>';
+ return '<svg viewBox="0 0 600 760" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bg" cx="50%" cy="30%" r="90%"><stop offset="0%" stop-color="'+o.bg0+'"/><stop offset="100%" stop-color="'+o.bg1+'"/></radialGradient></defs><rect width="600" height="760" fill="url(#bg)"/>'+body+'<circle cx="300" cy="252" r="132" fill="'+o.skin+'"/>'+eyes+blush+mouth+'<text x="300" y="718" text-anchor="middle" font-size="28" font-family="serif" fill="'+o.c+'">'+o.n+'</text></svg>';
+}
+/* ============ 角色 ============ */
+var CHAR={
+su:{n:'顾淮',c:'#c9a6ff',bio:'人类·幻境师（轮回者）。紫瞳。第七次进入"第七病栋"副本——为了记住什么。被抹去的旧名：苏念。',art:P({n:'顾淮',c:'#c9a6ff',bg0:'#3a2b55',bg1:'#0d0a14',coat:'#23233a',skin:'#f0e0c8',iris:'#8a4de8'})},
+lin:{n:'林行',c:'#f0c98f',bio:'人类·轮回者，情报贩子。琥珀瞳，生得一副好皮相，笑起来痞里痞气。因这个副本的纠葛，往后还会在其他副本遇见。单身。',art:P({n:'林行',c:'#f0c98f',bg0:'#3a2c1c',bg1:'#100b06',coat:'#3a2f24',skin:'#f2dfc9',iris:'#d9a441'})},
+qi:{n:'祁青',c:'#9fe8c0',bio:'人类·轮回者，欺诈师。墨绿瞳，容貌昳丽，折扇从不离手。识破他的人，才配做他的朋友。往后副本，还会再见。单身。',art:P({n:'祁青',c:'#9fe8c0',bg0:'#12332a',bg1:'#071310',coat:'#123026',skin:'#ecdcc4',iris:'#3fae7a'})},
+qiu:{n:'邱文',c:'#ffb08a',bio:'非人类·跨副本BOSS。棕褐瞳。每进入一个副本，记忆就会被该副本的NPC身份覆盖；离开副本后，他才会慢慢想起自己是谁。这个副本里，他是被冤枉七十年的"纵火犯"。单身。',art:P({n:'邱文',c:'#ffb08a',bg0:'#3a1710',bg1:'#140604',coat:'#2a221e',skin:'#ecd8c0',iris:'#6a4a32'})},
+qiu_mad:{n:'邱文·黑化',c:'#ff5a4a',bio:'红瞳。当最后一点信任熄灭，火会重新烧起来。',art:P({n:'邱文·黑化',c:'#ff5a4a',bg0:'#4a0e06',bg1:'#120302',coat:'#160a08',skin:'#d8c4ac',eye:'mad'})},
+chen:{n:'陈芸',c:'#c8d8e8',bio:'非人类·副本NPC（护士鬼魂）。棕瞳。对所有迷路的人说"这边走"。',art:P({n:'陈芸',c:'#c8d8e8',bg0:'#1c2430',bg1:'#0a0e14',coat:'#e8e8e2',skin:'#e8e0d8',iris:'#5a4a3a'})},
+xiaoman:{n:'小满',c:'#9ac8e8',bio:'非人类·副本NPC（小鬼魂）。蓝瞳。总说大哥哥身上有糖的味道。',art:P({n:'小满',c:'#9ac8e8',bg0:'#12242e',bg1:'#060c10',coat:'#1a2a36',skin:'#e0ecf0',iris:'#5a8ad8',body:'<rect x="215" y="410" width="170" height="350" rx="62" fill="#1a2a36"/>'})},
+bai:{n:'白守仁',c:'#c8b8a8',bio:'非人类·副本BOSS（第七病栋院长）。白眼。焦黑人影，烧掉整栋楼只为藏住秘密。',art:P({n:'白守仁',c:'#c8b8a8',bg0:'#241a18',bg1:'#0a0706',coat:'#8a8278',skin:'#2a201c',eye:'white'})},
+cheng:{n:'程澈',c:'#9ab8d8',bio:'人类·轮回者（独狼玩家）。灰蓝瞳。冷淡寡言，一个人来，一个人走。',art:P({n:'程澈',c:'#9ab8d8',bg0:'#16202a',bg1:'#080c10',coat:'#4a5a68',skin:'#e4d8c8',iris:'#3a4a5a'})},
+laozhao:{n:'老赵',c:'#d8c098',bio:'非人类·副本NPC（前锅炉房司炉）。灰褐瞳。话痨，热心肠。',art:P({n:'老赵',c:'#d8c098',bg0:'#2e2a20',bg1:'#0e0c08',coat:'#5a4a3a',skin:'#d8c8b0',iris:'#6a5a4a'})},
+atao:{n:'阿桃',c:'#e8a8c0',bio:'非人类·副本NPC（病患鬼魂）。粉紫瞳。爱唱歌，记得住这栋楼里每一条路。',art:P({n:'阿桃',c:'#e8a8c0',bg0:'#33202e',bg1:'#0e0810',coat:'#6a4a5a',skin:'#ecd8d0',iris:'#a06a8a'})}
+};
+/* ===== 第 1 段完 ===== *//* ============ 详细档案（随剧情解锁，防剧透） ============ */
+var PROFILES={
+su:{role:[{tx:'人类 · 幻境师（轮回者 · 主控）'}],personality:[{tx:'外圆内方。表面随和、爱开玩笑，骨子里警惕多疑。习惯用调侃试探别人，不轻易交心。'}],likes:[{tx:'甜食（尤其是化掉的糖）、安静、说实话的人'}],dislikes:[{tx:'被人当傻子哄、背叛、火、消毒水的味道'}],habits:[{tx:'推眼镜时下意识摸镜链；紧张时用指节敲桌面'}],impression:[{tx:'——我是顾淮。幻境师。第七次走进同一个副本。'},{cond:'su_nian',tx:'也是……"苏念"？那个被抹去的名字，是我拼命想记起来的东西。'}]},
+lin:{role:[{tx:'人类 · 轮回者（情报贩子）'}],personality:[{tx:'吊儿郎当，满嘴跑火车。'},{cond:'lin_deal',tx:'精明谨慎，惜命。但对"有意思的人"会心软。'},{cond:'lin_info',tx:'最讨厌蠢货，以及比自己还能骗的骗子。'}],likes:[{tx:'值钱的情报、好酒、看人上当的表情。'},{cond:'lin_deal',tx:'聪明人——能识破他话里陷阱的那种。'}],dislikes:[{tx:'被白嫖情报、烂好人、装可怜。'},{cond:'lin_sharp',tx:'（补充）被人戳穿后恼羞成怒的人。'}],habits:[{tx:'说话时手指转着一枚旧硬币；撒谎时下意识摸嘴角的痣；开心时眼睛眯成一条缝。'}],impression:[{tx:'初见：又一个来送死的。'},{cond:'lin_deal',tx:'交易后：这双眼睛比这栋楼里其他死人亮。愿意做他的生意。'},{cond:'lin_info',tx:'夜访后：他好像……真的想让我活着出去。'},{cond:'lin_final',tx:'终局后：我从不算错账，这是第一次亏本，得记你一辈子。——出了这个副本，我们还会再见。'}]},
+qi:{role:[{tx:'人类 · 轮回者（欺诈师）'}],personality:[{tx:'天生的骗子，谎话张口就来。'},{cond:'qi_catch',tx:'极度护短。对"能看穿他的人"有执念。'},{cond:'qi_warn',tx:'表面轻佻，内里比谁都清醒。'}],likes:[{tx:'骗人成功、茶、看别人猜他的心思（猜不中）。'},{cond:'qi_catch',tx:'被看穿后不讨厌他、还能接住话的人。'}],dislikes:[{tx:'被当成真好人、笨人。'},{cond:'qi_catch',tx:'（补充）被人看穿后恼羞成怒的家伙。'}],habits:[{tx:'说话时折扇不离手；撒谎时微微偏头；笑的时候眼底是冷的。'}],impression:[{tx:'初见：又一个好骗的。'},{cond:'qi_catch',tx:'被识破后：有意思。想多骗他几次，看他什么时候会上当。'},{cond:'qi_warn',tx:'午夜警告后：他好像……不太想让我死。'},{cond:'qi_final',tx:'终局后：出了这个副本，我骗谁都行，就是不再骗你。——下一个副本，我们还会再见。'}]},
+qiu:{role:[{tx:'非人类 · 跨副本BOSS'}],personality:[{tx:'固执、沉默、认死理。'},{cond:'key_b1',tx:'对"认真"和"真实"没有抵抗力。'},{cond:'qiu_awake',tx:'（觉醒后）他想起来了——他根本不只属于这栋楼。他会穿过一个又一个副本，记忆被覆盖，再想起来。直到某一天，他会想起顾淮。'}],likes:[{tx:'听锅炉的声音、糖（妹妹爱吃的）、有人愿意听他说话。'},{cond:'qiu_awake',tx:'（补充）有人愿意相信他不是纵火犯。'}],dislikes:[{tx:'廉价的"我相信你"、白守仁、火。'}],habits:[{tx:'摩挲胸口的铜吊坠；添煤时数拍子；说话很少看人眼睛。'},{cond:'qiu_awake',tx:'（补充）会对着锅炉的火光发呆，一发呆就是很久。'}],impression:[{tx:'初见：又来一个问罪的。'},{cond:'qiu_contempt',tx:'被我冷言冷语之后，他好像……有些失望。或许他不是不在乎，只是被伤怕了。'},{cond:'key_b1',tx:'交钥匙后：七十年里，第一个愿意认真听他说话的人。'},{cond:'qiu_awake',tx:'地下室后：他说，他等我。'},{cond:'qiu_final',tx:'终局后：他什么都没说，只是朝我伸出了手。……下一次见面，他会想起我是谁。'}]},
+qiu_mad:{role:[{tx:'非人类 · 疯狂之影'}],personality:[{tx:'绝望、疯狂，只想把一切烧掉的毁灭欲。当最后一点信任熄灭，火会重新烧起来。'}],likes:[{tx:'——（已无意义）'}],dislikes:[{tx:'——（已无意义）'}],habits:[{tx:'全身都是焦黑的裂纹；喉咙里只有火的轰鸣。'}],impression:[{tx:'当最后一点信任熄灭，他会把"信"字，连同相信他的人，一起烧掉。'}]},
+chen:{role:[{tx:'非人类 · 副本NPC（护士鬼魂）'}],personality:[{tx:'温柔、愧疚、守着秘密。六十年如一日地站在走廊尽头，对每个迷路的人说"这边走"。'},{cond:'chen_truth',tx:'（地下室后）她一直在等一个机会，亲口说出那句"对不起"。'}],likes:[{tx:'整理走廊、照顾小满、看夕阳（虽然再也看不到）'}],dislikes:[{tx:'地下室、火、被人问起1954年'}],habits:[{tx:'双手总交叠在身前，像还端着托盘；说话前会先叹气。'}],impression:[{tx:'总觉得她看我的眼神里，藏着什么没说出口的话。'},{cond:'chen_truth',tx:'对顾淮（苏念）有很深的亏欠——当年，她是负责看护017号床的护士。那句"对不起"，她说了七十年。'}]},
+xiaoman:{role:[{tx:'非人类 · 副本NPC（小鬼魂）'}],personality:[{tx:'天真、粘人、直觉准得吓人。能看见大人看不见的东西，比如"家的味道"。'}],likes:[{tx:'糖、月亮、追着人跑、凶叔叔的糖罐'}],dislikes:[{tx:'白院长、地下室、安静'}],habits:[{tx:'从墙里钻出来时总先露出脑袋；说话时晃脚丫。'}],impression:[{tx:'觉得大哥哥身上有糖的味道，是"家"的味道。想把糖都分给他。'},{cond:'xiaoman_night',tx:'（午夜后）她知道大哥哥想开那扇门，所以悄悄把钥匙的线索告诉了他。'}]},
+bai:{role:[{tx:'非人类 · 副本BOSS（第七病栋院长）'}],personality:[{tx:'伪善，病态的控制欲，把"为了你好"挂在嘴边。'}],likes:[{tx:'听话的孩子、销毁罪证、看人忘记一切'}],dislikes:[{tx:'被质疑、火（他怕烧到自己）'}],habits:[{tx:'说话时总用"孩子"称呼对方；手指在桌面上无声地敲。'}],impression:[{tx:'他说他认识我，可我想不起来。'},{cond:'bai_doubt',tx:'被识破后，他开始忌惮我了——聪明人，往往死得早。'},{cond:'su_nian',tx:'他叫我"苏念"。编号017——他亲手做出来的"完美作品"。'}]},
+cheng:{role:[{tx:'人类 · 轮回者（独狼玩家）'}],personality:[{tx:'冷淡寡言，看透一切却不愿多说。一个人来，一个人走。'}],likes:[{tx:'烟、安静、不欠人情'}],dislikes:[{tx:'结伴、废话、被同情'}],habits:[{tx:'总在口袋里摸打火机（虽然从不点）。'}],impression:[{tx:'觉得顾淮"不该死在这里"，所以临走前，多嘴了一句。'}]},
+laozhao:{role:[{tx:'非人类 · 副本NPC（前锅炉房司炉）'}],personality:[{tx:'话痨、热心肠、胆小怕事但讲义气。死得稀里糊涂，活（鬼）得也稀里糊涂。'}],likes:[{tx:'喝酒、唠嗑、数煤块'}],dislikes:[{tx:'白守仁、被叫"纵火犯同伙"、安静'}],habits:[{tx:'蹲在炉边数煤："一、二、三……"数到七十就忘。'}],impression:[{tx:'觉得这小伙子眼神干净，是好人。比那些来问罪的人，好一万倍。'}]},
+atao:{role:[{tx:'非人类 · 副本NPC（病患鬼魂）'}],personality:[{tx:'爱唱歌、胆小、心软。死后记性反而变好了，记得住这栋楼里每一条路。'}],likes:[{tx:'唱歌、糖、月光、窗台'}],dislikes:[{tx:'黑暗、地下室、白院长'}],habits:[{tx:'哼《茉莉花》的调子；走路没有声音；爱坐在窗台上看月亮。'}],impression:[{tx:'觉得大哥哥身上有"家的味道"，愿意帮他记路，也愿意帮他传话。'}]}
+};
+var PROFILE_FLAG_OWNER={'lin_deal':'lin','lin_info':'lin','lin_sharp':'lin','lin_final':'lin','qi_catch':'qi','qi_warn':'qi','qi_final':'qi','key_b1':'qiu','qiu_awake':'qiu','qiu_final':'qiu','qiu_contempt':'qiu','su_nian':'su','bai_doubt':'bai','chen_truth':'chen','xiaoman_night':'xiaoman'};
+/* ============ 结局立绘 ============ */
+var artHidden='<svg viewBox="0 0 600 760" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="lg" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#ffe9b8"/><stop offset="40%" stop-color="#c98a4a"/><stop offset="100%" stop-color="#1a1030"/></radialGradient></defs><rect width="600" height="760" fill="#0d0718"/><path d="M210 200 Q300 140 390 200 L400 620 Q300 660 200 620 Z" fill="url(#lg)"/><g fill="#2a1a0a"><path d="M240 620 Q245 520 300 500 Q355 520 360 620 Z"/></g><g fill="#140a04"><path d="M150 620 Q155 520 210 500 Q265 520 270 620 Z"/><path d="M178 470 L188 400 L205 460 Z"/><path d="M232 470 L222 400 L205 460 Z"/></g><g fill="#140a04"><path d="M330 620 Q335 520 390 500 Q445 520 450 620 Z"/><path d="M390 430 L450 380 Q455 410 448 440 Z" fill="#1a1a1a"/></g><g fill="#140a04"><path d="M410 620 Q415 530 465 510 Q515 530 520 620 Z"/><circle cx="465" cy="470" r="18" fill="none" stroke="#c98a3a" stroke-width="5"/></g><text x="300" y="705" text-anchor="middle" font-size="26" font-family="serif" fill="#ffe9b8">真相 · 回家</text></svg>';
+/* ============ 结局 ============ */
+var ENDINGS={
+hidden:{tag:'TRUE END · 隐藏',title:'第七病栋的真相',art:artHidden,paras:['火光中，顾淮抱着那本烫金的记录册冲了出来。铜钥匙、午夜警告、情报、觉醒——四样东西在他手中合而为一。','白守仁的焦黑身影在晨光中碎裂，像灰烬一样被风吹散。陈芸、小满、邱文、林行、祁青、老赵、阿桃的身影在光里逐渐清晰。','顾淮记起了一切。他曾叫苏念，是记忆切除实验的 017 号对象；那场火，是白守仁为销毁罪证而放。','真相大白，轮回破除。病栋在晨光中坍塌，化为一片新生的花田。','顾淮回头，看见所有人都在对他笑。这一次，他记住了每一个名字。','——第七病栋，通关。下一个副本，还在等他。']},
+he_qiu:{tag:'HE · 邱文',title:'余烬与归人',art:CHAR.qiu.art,paras:['火场中，顾淮回头，一把抓住了邱文的手。','邱文怔住了。七十年来，第一次有人没有放开他——哪怕他是鬼。','铜吊坠里的照片被火光照亮——照片里那个扎着辫子的小姑娘，终于有人替他守住了。','顾淮拉着他冲出火墙，晨光劈头盖脸地砸下来。邱文的影子在光里渐渐清晰——不再是焦黑的怨灵，而是那个七十年前站在锅炉前、眉眼俊朗的年轻人。','他朝顾淮无声地笑了笑，嘴唇动了动：谢谢你，信我。然后，他消散成光，飞向那片新生的花田。','顾淮站在晨光里，低头看着掌心的铜吊坠。那张泛黄的照片上，扎着辫子的小姑娘正对着他笑。','（系统音）副本通关。……他有一种预感，他们还会在其他副本里，再见。']},
+he_lin:{tag:'HE · 林行',title:'狐狸的尾巴',art:CHAR.lin.art,paras:['火海中，一只手从浓烟里伸出来，一把拽住了顾淮。','林行咧着嘴笑："情报费可是很贵的——这条命，就当是利息。"','他们穿过火墙，逃出病栋。晨光里，林行嘴角的痣挑得老高，琥珀色的眼睛难得没有算计。','"出了这个副本，外面的酒，得你请。"他说，"算是你识破我那两回的报酬。"','顾淮笑了："成交。"','——后来他们真的去喝了酒。林行请的。他说："我从不算错账，这是第一次亏本，得记你一辈子。"','（系统音）副本通关。绑定人物「林行」解锁——他会在你下一个副本里，等着收你的钱。']},
+he_qi:{tag:'HE · 祁青',title:'谎言之花',art:CHAR.qi.art,paras:['顾淮伸手，握住了祁青的折扇。','祁青愣住了。随即，他笑了——第一次，他没有骗人："……我以为，你会选别人。"','他们从密道逃出。阳光下，祁青的眼睛第一次不躲不闪。','"出了这个副本，"他说，"我骗谁都行，就是不再骗你。"','顾淮松开扇子："那这句话，是真是假？"','祁青把扇子往他怀里一塞："你猜。"——这一次，他笑得比阳光还真。','（系统音）副本通关。绑定人物「祁青」解锁——他说，下一个副本，还会再见。']},
+be_mad:{tag:'BE · 邱文',title:'疯火',art:CHAR.qiu_mad.art,paras:['火场中，顾淮犹豫了。','邱文眼里的最后一点光，熄灭了。','"……连你，也不信我。"他笑了，笑里带着疯狂。','整栋楼的火焰倒卷而来，黑化的邱文站在火中央，把一切——包括他自己——烧成灰烬。','七十年，他等来的，依然是背叛。','他等的那个"信"字，终究没有人认真写给过他。','（系统音）副本失败。BOSS「邱文·黑化」已记录。——据说，他会带着这段记忆，出现在下一个副本。']},
+be_lie:{tag:'BE · 祁青',title:'最后的谎言',art:CHAR.qi.art,paras:['祁青指着走廊尽头："出口在那边，快走。"','顾淮信了，跑进那条走廊——却发现那是死路。','他回头，看见祁青挡在白守仁面前，折扇碎裂。','"我这一生，骗过所有人，"祁青的声音从火中传来，"只有刚才那句"出口在那边"……是真的。"','火焰吞没一切。原来他指向的，是生的方向。','可顾淮信了他太多次，唯独这一次，信晚了。']},
+be_fire:{tag:'BE · 白守仁',title:'同化为火',art:CHAR.bai.art,paras:['顾淮向白守仁伸出了手。','焦黑的人影张开双臂，将他拥入怀中。记忆像潮水般涌来，又像沙子般流走——名字、面孔、过去，全部被火舌舔舐殆尽。','多年以后，第七病栋的走廊里多了一个焦黑的身影，对所有新来的灵魂说：','"留下来，孩子。留下来，你就永远是这栋楼里最听话的。"']},
+be_ward:{tag:'BE · 轮回',title:'第七次轮回',art:CHAR.chen.art,paras:['顾淮没能逃出去。','火焰熄灭后，他发现自己又躺回那张病床上，天花板还是那盏昏黄的灯。','门被推开，陈芸的声音响起："顾先生，您又来了。请往这边走——今天，地下室的灯，好像亮着。"','一切重新开始。第七次轮回，第八次轮回……','直到某一次，他想起那颗糖的味道。']},
+ne:{tag:'NE · 普通',title:'醒来的陌生人',art:CHAR.su.art,paras:['顾淮从第七病栋的废墟中走出。晨光照在脸上，暖得刺眼。','他回头，看着焦黑的断壁残垣，什么都想不起来。','口袋里有一枚铜钥匙，和一颗化掉的糖。','远处，一个声音轻轻响起——"又见面了，顾先生。"他转过身，没有人。','他攥紧铜钥匙，走向未知的城市。下一个副本的入口，在等他。']}
+};
+/* ============ 场景 ============ */
+var SCENES={
+p1:{bg:'bg-hall',day:'序章',lines:[
+ {sp:'系统',tx:'——副本加载完成：第七病栋（难度：地狱 · 第 7 周目）。'},
+ {sp:'su',tx:'……又是这里。火。白墙。消毒水的味道。我记得这一切——却记不住自己的名字。'},
+ {sp:'su',tx:'我叫顾淮。幻境师。这是我在这个副本里，栽的第七次。'},
+ {sp:'su',tx:'无限流的世界里，副本千千万。可偏偏是这个病栋，像钉子一样，钉死在我的轮回里。',clue:{id:'enter7',tx:'顾淮是幻境师（轮回者）。第七次进入"第七病栋"副本。每次进入都会失忆，只记得火、白墙、消毒水。'}},
+ {sp:'chen',unlock:'chen',tx:'顾先生，您又来了。……对不起，我总忍不住，想跟您说这句话。'}
+],options:[
+ {tx:'（跟上她）',next:'d1_hall'},
+ {tx:'「你认识我？我们见过？」',next:'p1b'}
+]},
+p1b:{bg:'bg-hall',day:'序章',lines:[
+ {sp:'chen',tx:'见过太多次了。每次您醒来，都会问我同样的问题。'},
+ {sp:'chen',tx:'可每次我回答完，您就会忘记。……这次，希望您能记住。'},
+ {sp:'chen',tx:'（轻声）毕竟，今天是第七次了。事不过七，对么？'}
+],options:[{tx:'（跟上她）',next:'d1_hall'}]},
+d1_hall:{bg:'bg-hall',day:'Day1 · 白天',lines:[
+ {sp:'chen',tx:'白天是这栋楼里最安全的时候。入夜之后——请您，务必锁好门。……这栋楼里，敲门声，不一定来自人。'},
+ {sp:'su',tx:'那你呢？你算人，还是算敲门声？'},
+ {sp:'chen',tx:'（顿了顿）……六十年了。连我自己，都快分不清了。'},
+ {sp:'xiaoman',unlock:'xiaoman',tx:'（从墙里钻出半个身子）姐姐姐姐！他又来了！——咦，大哥哥，你身上有糖的味道！是家的味道！'},
+ {sp:'su',tx:'家？我倒希望我真有个家可回。'},
+ {sp:'xiaoman',tx:'（从怀里掏出一颗糖，塞进你手里）给你！这是凶叔叔给我的糖。他说，糖要分给想回家的人吃。',flag:'candy',clue:{id:'candy',tx:'小满给了一颗糖——糖纸上印着早已停产的糖果牌子。她说"糖要分给想回家的人吃"。'}},
+ {sp:'su',tx:'（糖纸上，印着一个早已停产的糖果牌子。……凶叔叔？）'},
+ {sp:'xiaoman',tx:'（钻进墙里，只剩声音）找到钥匙就能回家啦！B1的钥匙，在锅炉房那个凶叔叔身上——',clue:{id:'b1_hint',tx:'B1（地下室）走廊尽头有一扇打不开的门，锁着铜锁。小满说钥匙在锅炉房的"凶叔叔"身上。'}},
+ {sp:'',tx:'（走廊尽头的窗台上，坐着一个少女的鬼魂，正对月光轻轻哼着歌。调子很轻，是旧时的歌谣。）'},
+ {sp:'atao',unlock:'atao',tx:'（歌声停了。她偏过头，眨了眨眼）……又是你。你身上，有家的味道。'},
+ {sp:'su',tx:'你认得我？'},
+ {sp:'atao',tx:'认得。你每次来，都会从这里路过。……想回家的话，去锅炉房问问那位吧。他比谁都懂「回不去」的滋味。'},
+ {sp:'lin',unlock:'lin',tx:'（从阴影里踱出）哟。新面孔？还是……迷路到第七次的旧人？'},
+ {sp:'lin',tx:'我是林行。这栋楼里，唯一明码标价的生意人。……当然，标的是假价，卖的是真话。'},
+ {sp:'su',tx:'假价真话？你这生意经，倒是新鲜。'},
+ {sp:'lin',tx:'（挑眉）有意思。比前两天那个只会尖叫的强。要不要做笔交易？帮我从档案室拿一样东西，我告诉你，地下室的门后面，藏着什么。'}
+],options:[
+ {tx:'「成交。不过你要是敢糊弄我，我让你这生意做不成第二笔。」',aff:{lin:3},flag:'lin_deal',clue:{id:'lin_sharp',tx:'对林行：你没有被他牵着走，还反将一军。他好像……记住了你。'},next:'lin_deal'},
+ {tx:'「你还没说要拿什么，就想收我的定金？说吧，什么东西。」',aff:{lin:2},flag:'lin_deal',next:'lin_deal'},
+ {tx:'「我这个人，不太习惯被人当跑腿的。」',flag:'lin_brush',next:'lin_brush'},
+ {tx:'「少在这装神弄鬼，我没空陪你玩买卖。」',aff:{lin:-2},next:'lin_brush'}
+]},
+lin_deal:{bg:'bg-hall',day:'Day1 · 白天',lines:[
+ {sp:'lin',tx:'痛快。档案室，最里面，第三排柜子，最下层——有个生锈的铁盒子。里面，有一张旧车票。'},
+ {sp:'lin',tx:'把它拿来给我。作为交换，我告诉你B1的钥匙在谁手里，以及那扇门后面，藏着什么。',clue:{id:'lin_ticket',tx:'林行要的旧车票——在档案室最里面第三排柜子最下层的铁盒里。日期是火灾发生的前一天。他要它做什么？'}},
+ {sp:'lin',tx:'（凑近，压低声音）顺便说一句——你眼睛里的光，跟这栋楼里其他死人不太一样。别浪费了。'},
+ {sp:'su',tx:'你这话，是关心我，还是在给自己找长期客户？'},
+ {sp:'lin',tx:'（笑）都有。跟聪明人打交道，比跟死人打交道有意思。'}
+],options:[{tx:'「那我去了。等着收你的货。」',next:'d1_archive'}]},
+lin_brush:{bg:'bg-hall',day:'Day1 · 白天',lines:[
+ {sp:'lin',tx:'（摊手）行，硬骨头。那送你一句免费的——入夜之后，别相信任何人的「好心」。包括我的。'},
+ {sp:'lin',tx:'（转身，声音低了些）……尤其是我的。'}
+],options:[{tx:'（继续调查）',next:'d1_archive'}]},
+d1_archive:{bg:'bg-archive',day:'Day1 · 白天',lines:[
+ {sp:'',tx:'（档案室。霉味和纸灰在光柱里浮沉。一个背影站在档案柜前，手里拿着一份文件。）'},
+ {sp:'qi',unlock:'qi',tx:'别出声。我在找一样东西。'},
+ {sp:'su',tx:'巧了。我也在找一样东西。'},
+ {sp:'qi',tx:'（回头，折扇半掩面）哦？找什么？说不定……我能帮你。'},
+ {sp:'su',tx:'先说你。你是管理员？'},
+ {sp:'qi',tx:'……我是这儿的档案管理员。医生让我把旧病历烧掉。'},
+ {sp:'su',tx:'（这谎撒得，跟真话似的。）'},
+ {sp:'qi',tx:'（笑）怎么？不信？不信就对了。这栋楼里，能信的东西，比我的谎话还少。'}
+],options:[
+ {tx:'「管理员会盯着柜子编号发呆？你到底在找什么。」',aff:{qi:5},flag:'qi_catch',next:'qi_catch'},
+ {tx:'「行，我信你。管理员先生。」',aff:{qi:-1},next:'qi_play'},
+ {tx:'（先不理他，去找林行要的铁盒子）',cond:'lin_deal',next:'lin_box'},
+ {tx:'（翻看邱文的档案）',next:'qiu_file'},
+ {tx:'「你到底想干什么？装神弄鬼的，看着就烦。」',aff:{qi:-2},next:'qi_play'}
+]},
+qi_catch:{bg:'bg-archive',day:'Day1 · 白天',lines:[
+ {sp:'qi',tx:'（折扇一收，眼里亮了一瞬）……有意思。这栋楼里，能一眼看穿我的人，你是第一个。'},
+ {sp:'qi',tx:'重新认识一下。我叫祁青——小偷，骗子，偶尔也做点劫富济贫的买卖。'},
+ {sp:'qi',tx:'帮我个忙：把那份写着我名字的假档案，放回柜顶。做完，我告诉你地下室的门后，是什么。'},
+ {sp:'su',tx:'帮你，我有什么好处？先说清楚，我这个人，不见兔子不撒鹰。'},
+ {sp:'qi',tx:'（笑）放心。我给的报酬，绝对值回票价。'}
+],options:[
+ {tx:'「成交。不过我要是发现你骗我，可别怪我把你从档案室扔出去。」',aff:{qi:3},flag:'qi_help',next:'qi_hint'},
+ {tx:'「先告诉我一半。另一半，等我放完档案再说。」',aff:{qi:1},next:'qi_hint'},
+ {tx:'「我没兴趣陪你玩过家家。」',flag:'qi_refuse',next:'qi_hint'}
+]},
+qi_play:{bg:'bg-archive',day:'Day1 · 白天',lines:[
+ {sp:'qi',tx:'（笑出声）装得还挺像。可惜——你这双眼睛，比你的嘴诚实多了。'},
+ {sp:'qi',tx:'（收起扇子，语气认真了几分）算了。就当交个朋友。地下室B1的门后，是白守仁的罪证。',clue:{id:'qi_truth',tx:'祁青透露：B1门后是白守仁烧楼也要藏住的罪证。他说林行的话"一半真一半假"。'}},
+ {sp:'qi',tx:'钥匙，在锅炉房那位「纵火犯」手里。……对了，林行的话，别全信。'},
+ {sp:'su',tx:'那你呢？'},
+ {sp:'qi',tx:'（轻笑）我？我的话，你最好一个字都别信——除了刚才那句。'}
+],options:[{tx:'（记下他的话）',next:'d1_night'}]},
+lin_box:{bg:'bg-archive',day:'Day1 · 白天',lines:[
+ {sp:'',tx:'（最里面，第三排柜子，最下层。一个生锈的铁盒，静静躺在灰尘里。）'},
+ {sp:'su',tx:'（打开。里面是一张发黄的旧车票。票上印着一个早已停运的站名——日期，是火灾发生的前一天。）'},
+ {sp:'qi',tx:'（不知何时出现在身后）……林行让你拿这个？'},
+ {sp:'su',tx:'（不慌不忙收好车票）你跟踪我？'},
+ {sp:'qi',tx:'这栋楼里，我的眼睛比林行的耳朵好使。……那狐狸倒是会挑人跑腿。有意思。'}
+],options:[
+ {tx:'「他在跟我做交易。你呢？要不要也做一笔？」',aff:{qi:4},flag:'qi_catch',next:'qi_catch'},
+ {tx:'「没什么。随便看看。」',aff:{qi:2},next:'qi_play'}
+]},
+qiu_file:{bg:'bg-archive',day:'Day1 · 白天',lines:[
+ {sp:'su',tx:'（翻到邱文的档案。）'},
+ {sp:'su',tx:'（念）「邱文，锅炉工。一九五四年火灾嫌疑人。证据：起火当晚，出现在锅炉房。供词：无。」',clue:{id:'qiu_file',tx:'邱文的档案：一九五四年火灾嫌疑人，证据是"起火当晚出现在锅炉房"，供词：无。他根本没来得及辩解就死了。'}},
+ {sp:'su',tx:'供词是「无」。也就是说——他根本没来得及辩解，就死在了火里。'},
+ {sp:'qi',tx:'（不知何时站在身后，声音很轻）看完了？……看完就走吧。有些真相，看了会睡不着觉的。'},
+ {sp:'su',tx:'那你呢？你看过多少真相？'},
+ {sp:'qi',tx:'（沉默片刻）多到……已经不做梦了。'}
+],options:[{tx:'（合上档案）',next:'d1_night'}]},
+qi_hint:{bg:'bg-archive',day:'Day1 · 白天',lines:[
+ {sp:'qi',tx:'（收起玩笑）地下室，B1。门后面，是白守仁烧了整栋楼也要藏住的东西——他的罪证。',clue:{id:'qi_truth',tx:'祁青透露：B1门后是白守仁烧楼也要藏住的罪证。他说林行的话"一半真一半假"。'}},
+ {sp:'qi',tx:'钥匙，在锅炉房那位「纵火犯」手里。不过那人脾气不好，你最好别空手去。'},
+ {sp:'qi',tx:'（扇子在你肩头一点，声音压低）还有——林行那狐狸的话，别全信，也别全不信。他给你的情报，一半真，一半假。'},
+ {sp:'su',tx:'那你给我的，几分真，几分假？'},
+ {sp:'qi',tx:'（弯起眼睛）你猜。猜对了，下次见面，我请你喝一杯。'}
+],options:[{tx:'（记下他的话）',next:'d1_night'}]},
+d1_night:{bg:'bg-night',day:'Day1 · 夜晚',lines:[
+ {sp:'',tx:'（病房。月光惨白。白天的事在脑中翻涌，怎么也睡不着。）'},
+ {sp:'',tx:'（敲门声，很轻。门缝里探进半个身子——是林行。）'},
+ {sp:'lin',cond:'lin_deal',tx:'喂，车票呢？'},
+ {sp:'lin',cond:'lin_deal',tx:'（顾淮把车票递过去。林行接住，难得正经。）货到了。该你交货了。'},
+ {sp:'lin',cond:'lin_deal',tx:'B1的钥匙，在锅炉房那位手里。不过——你见他之前，记住一句话：他最恨听「我相信你」，但会为一句真话，把门给你打开。',flag:'lin_info',clue:{id:'lin_key',tx:'林行确认：B1钥匙在锅炉房那位手里。他说"他最恨听『我相信你』，但会为一句真话把门打开"。'}},
+ {sp:'lin',cond:'lin_brush',tx:'（靠在门框上，懒洋洋地）哟，还醒着？……行，那补你一句免费的：B1的钥匙，在锅炉房那位手里。别空手去。',flag:'lin_info',clue:{id:'lin_key',tx:'林行确认：B1钥匙在锅炉房那位手里。他说"他最恨听『我相信你』，但会为一句真话把门打开"。'}},
+ {sp:'lin',tx:'还有——入夜别乱走。这栋楼夜里吃人，专挑好看的。'},
+ {sp:'su',tx:'那你还往我门口凑？'},
+ {sp:'lin',tx:'（笑）我例外。我吃了，会吐骨头。',aff:{lin:2}},
+ {sp:'',tx:'（林行走了。午夜，钟声敲响。门又被敲响——三下，很急。）'},
+ {sp:'qi',tx:'（压低声音）是我，祁青。'},
+ {sp:'qi',tx:'凌晨三点之前，别下地下室。那扇门后面，有东西在「等」你。'},
+ {sp:'qi',tx:'……我知道你不信我。但这一句，是真的。'},
+ {sp:'su',tx:'行。不过你半夜敲男人房门这事儿，传出去，对咱俩名声都不好。'},
+ {sp:'qi',tx:'（愣住，随即轻笑）……放心。这栋楼里，没人活着传得出去。',aff:{qi:2},flag:'qi_warn',clue:{id:'qi_warn',tx:'祁青午夜警告：凌晨三点之前绝对不要下地下室，那扇门后面有东西在"等"你。'}}
+],options:[
+ {tx:'（听他的，留在病房）',next:'d1_safe'},
+ {tx:'（等众人离开，独自去B1门口看看）',next:'d1_b1'}
+]},
+d1_safe:{bg:'bg-night',day:'Day1 · 夜晚',lines:[
+ {sp:'su',tx:'（没有开门。门外安静了很久，然后是一声很轻的叹息——像是松了口气。）'},
+ {sp:'su',tx:'（这栋楼里，第一次有人……不希望我出事。虽然那家伙，满嘴谎话。）'},
+ {sp:'',tx:'（天亮了。锅炉房的煤烟味，穿过走廊飘进来。）'}
+],options:[{tx:'（起身，走向锅炉房）',next:'d2_boiler'}]},
+d1_b1:{bg:'bg-midnight',day:'Day1 · 午夜',lines:[
+ {sp:'su',tx:'（悄悄来到走廊尽头。B1的门上，挂着一把锈迹斑斑的铜锁。）'},
+ {sp:'xiaoman',tx:'（从墙里探出脑袋）大哥哥，你也想开这扇门呀？'},
+ {sp:'xiaoman',tx:'锁门的钥匙，在锅炉房那个凶叔叔身上哦。他老是凶我——但他每年，都会往我的糖罐里放一颗糖。',flag:'xiaoman_night',clue:{id:'qiu_candy_jar',tx:'小满说：锅炉房的"凶叔叔"每年都会往她的糖罐里放一颗糖，说是他妹妹以前最爱吃的糖。……他的妹妹？'}},
+ {sp:'xiaoman',tx:'（歪头）凶叔叔说，那是他妹妹以前最爱吃的糖。……妹妹是谁呀？'},
+ {sp:'su',tx:'（……邱文。他妹妹？档案里，没有提过。）'},
+ {sp:'',tx:'（天边泛起鱼肚白。你攥紧拳头，转身离开。）'}
+],options:[{tx:'（天亮后，前往锅炉房）',next:'d2_boiler'}]},
+d2_boiler:{bg:'bg-boiler',day:'Day2 · 白天',lines:[
+ {sp:'',tx:'（锅炉房。铁锈与热气扑面。一个高大的男人背对门口，正往炉膛里添煤。）'},
+ {sp:'qiu',unlock:'qiu',tx:'（头也不回）出去。这地方，不是活人该来的。'},
+ {sp:'su',tx:'你是邱文？「纵火犯」邱文？'},
+ {sp:'qiu',tx:'（缓缓转身。左眼的疤在火光中狰狞，一缕焦黑的鬓发垂在额前。即便成了怨灵，那副眉眼依旧看得出生前的俊朗）……又是来问罪的。'},
+ {sp:'qiu',tx:'七十年了。问罪的人来了一茬又一茬，没一个问过——那天晚上，到底发生了什么。'},
+ {sp:'qiu',tx:'（摩挲着胸前的铜吊坠，照片里是个扎辫子的小姑娘）我那天，是去救人的。救我妹妹——她被关在楼上。'},
+ {sp:'laozhao',unlock:'laozhao',tx:'（一个半透明的小老头从炉膛边冒出来，搓着手，一脸兴奋）哎哟！活人！活人来看老邱了！'},
+ {sp:'qiu',tx:'……老赵，回去。'},
+ {sp:'laozhao',tx:'（不理他，围着你转了两圈）小伙子，我跟你说，老邱他冤枉啊！那晚我亲眼看见他从锅炉房冲出去——他是去救人的！'},
+ {sp:'qiu',tx:'（沉声）老赵！够了。'},
+ {sp:'laozhao',tx:'（缩了缩脖子，小声嘟囔）……行行行，你嘴硬。反正，小伙子，你信我这一回。老邱不是坏人。'}
+],options:[
+ {tx:'（把糖放在锅炉边）「小满说，这是你妹妹的糖。」',aff:{qiu:5},cond:'candy',next:'qiu_candy'},
+ {tx:'「那天晚上，你听见了孩子的哭声——是你妹妹在楼上。」',aff:{qiu:4},next:'qiu_probe'},
+ {tx:'「我相信你。」',next:'qiu_trust_cold'},
+ {tx:'「你手里有B1的钥匙。」',aff:{qiu:2},next:'qiu_key'},
+ {tx:'「你就是那个纵火犯吧？别在这装可怜了。」',aff:{qiu:-3},flag:'qiu_contempt',next:'qiu_contempt'}
+]},
+qiu_candy:{bg:'bg-boiler',day:'Day2 · 白天',lines:[
+ {sp:'qiu',tx:'（盯着那颗糖，整个人像被钉在原地。半晌，他伸出手——一只焦黑、半透明的手——轻轻拿起糖。）'},
+ {sp:'qiu',tx:'（声音哑得几乎听不见）……这是小满那孩子给你的？'},
+ {sp:'su',tx:'她说，糖要分给想回家的人吃。'},
+ {sp:'qiu',tx:'（握着糖，很久没有说话。锅炉的火光在他脸上跳动，那道疤，第一次显出近乎柔软的神情。）',clue:{id:'qiu_candy',tx:'邱文认出了那颗糖——是他妹妹最爱吃的。他每年往小满糖罐里放一颗，是在纪念妹妹。'}},
+ {sp:'qiu',tx:'（把铜钥匙放进你手里，声音很轻）B1的门后，是白守仁藏了七十年的东西。……去吧。别让我妹妹，白死。',flag:'key_b1',clue:{id:'qiu_key',tx:'邱文交出了铜钥匙。他说：B1门后是白守仁藏了七十年的东西，他烧楼就是为了不让人看见它。'}},
+ {sp:'su',tx:'（握紧钥匙）……我会把真相带回来。'},
+ {sp:'qiu',tx:'（低低地）嗯。我等你。'}
+],options:[{tx:'（收好钥匙）',next:'d2_office'}]},
+qiu_probe:{bg:'bg-boiler',day:'Day2 · 白天',lines:[
+ {sp:'qiu',tx:'（猛地抬头，火光在他瞳孔里一跳）……你说什么？'},
+ {sp:'su',tx:'那天晚上十一点，你刚锁好锅炉房的门，就听见楼上传来孩子的哭声——是你妹妹的声音。所以你没往楼外跑，而是往火里冲。',clue:{id:'qiu_night',tx:'案发细节：那天晚上十一点，邱文锁好锅炉房的门，听见楼上妹妹的哭声，于是往火里冲——而不是往外逃。'}},
+ {sp:'qiu',tx:'（胸膛剧烈起伏。半晌，他哑声）……七十年了。你是第一个，知道这件事的人。'},
+ {sp:'su',tx:'因为其他人，只想给你定罪，没想过给你说话的机会。'},
+ {sp:'qiu',tx:'（沉默很久，从怀里摸出铜钥匙）拿着。B1的门后，有白守仁的罪证。他烧了整栋楼，就是为了不让人看见它。',flag:'key_b1',clue:{id:'qiu_key',tx:'邱文交出了铜钥匙。他说：B1门后是白守仁藏了七十年的东西，他烧楼就是为了不让人看见它。'}},
+ {sp:'qiu',tx:'（声音沙哑）……谢谢你，问了我这句话。',clue:{id:'ded1',tx:'推理：白守仁才是纵火者。起火当晚邱文在锅炉房（最不该起火的地方），却是往楼里冲——他是去救人的。',ded:true}}
+],options:[{tx:'（接过钥匙）',next:'d2_office'}]},
+qiu_trust_cold:{bg:'bg-boiler',day:'Day2 · 白天',lines:[
+ {sp:'qiu',tx:'（嗤笑）信我？呵——七十年里，每个死在我面前的人，都抓着我的手说过这句话。'},
+ {sp:'qiu',tx:'（转身，往炉膛里添煤）说「信」的人多了去了。愿意听我说话的人，一个都没有。'},
+ {sp:'su',tx:'（没有走。你在原地站了很久。）……那我现在听。你说。'},
+ {sp:'qiu',tx:'（背影僵住。很久，他回过头，眼里的火光微微晃动）……'},
+ {sp:'qiu',tx:'（把铜钥匙抛给你，声音闷闷的）拿去。B1的门后，是白守仁的罪证。……听完了，就走吧。',flag:'key_b1',clue:{id:'qiu_key',tx:'邱文交出了铜钥匙。他说：B1门后是白守仁藏了七十年的东西，他烧楼就是为了不让人看见它。'}}
+],options:[{tx:'（接过钥匙）',next:'d2_office'}]},
+qiu_key:{bg:'bg-boiler',day:'Day2 · 白天',lines:[
+ {sp:'qiu',tx:'（头也不抬）凭什么？'},
+ {sp:'su',tx:'因为我打算，把真相还给你。'},
+ {sp:'qiu',tx:'（终于抬头看你，沉默了很久）……七十年了。你是第一个，说要还我真相的人。虽然，可能连你自己都不信。'},
+ {sp:'qiu',tx:'（从怀里摸出铜钥匙）拿着。门后是白守仁藏了七十年的东西。他烧了整栋楼，就是为了不让人看见它。',flag:'key_b1',clue:{id:'qiu_key',tx:'邱文交出了铜钥匙。他说：B1门后是白守仁藏了七十年的东西，他烧楼就是为了不让人看见它。'}},
+ {sp:'qiu',tx:'……要是你骗我，我做鬼也不会放过你。反正，我已经是鬼了。'}
+],options:[{tx:'（接过钥匙）',next:'d2_office'}]},
+/* ===== 第 2 段完 ===== */qiu_contempt:{bg:'bg-boiler',day:'Day2 · 白天',lines:[
+ {sp:'qiu',tx:'（眼神一点点暗下去，像是被泼了一盆冷水）……呵。'},
+ {sp:'qiu',tx:'七十年了。什么难听话没听过。不差你这一句。'},
+ {sp:'qiu',tx:'（从怀里摸出那把铜钥匙，随手丢在地上）钥匙。拿了，滚。',flag:'key_b1',clue:{id:'qiu_key',tx:'邱文交出了铜钥匙。他说：B1门后是白守仁藏了七十年的东西，他烧楼就是为了不让人看见它。'}},
+ {sp:'su',tx:'（弯腰捡起钥匙。手在衣摆上蹭了蹭，没有回头。）'},
+ {sp:'laozhao',tx:'（小声嘟囔）哎……小伙子，你这话说得，可真伤人心哪。'}
+],options:[{tx:'（攥紧钥匙，转身离开）',next:'d2_office'}]},
+d2_office:{bg:'bg-office',day:'Day2 · 白天',lines:[
+ {sp:'',tx:'（院长办公室。整洁得不像被火烧过。桌后坐着一个人影——焦黑如炭，只有眼睛是白的。）'},
+ {sp:'bai',unlock:'bai',tx:'（声音干涩）你来了，顾淮。或者……苏念？',clue:{id:'bai_truth',tx:'白守仁叫出"苏念"——他知道顾淮的过去。他烧掉整栋楼，是为了销毁记忆切除实验的罪证。'}},
+ {sp:'su',tx:'（瞳孔骤缩）你叫我什么？'},
+ {sp:'bai',tx:'你看，你还是想不起来。没关系——这栋楼，会替你记得。'},
+ {sp:'bai',tx:'我知道你拿到了钥匙，也知道那个锅炉工跟你说了什么。但孩子——他那个人，说什么，都只是为了让自己好过些。'},
+ {sp:'bai',tx:'他杀了五十二个人，烧了这栋楼。你难道要相信一个杀人犯，也不信我？'}
+],options:[
+ {tx:'（相信他，走近）',flag:'trust_director',next:'d2_trust'},
+ {tx:'「五十二个人葬身火海，院长却毫发无伤。这火……倒是挺会挑人。」',flag:'bai_doubt',next:'d2_doubt'},
+ {tx:'「我需要想想。」',next:'d2_stall'}
+]},
+d2_trust:{bg:'bg-office',day:'Day2 · 白天',lines:[
+ {sp:'bai',tx:'（满意地点头）好孩子。来，坐下。我告诉你，当年真正发生了什么——'},
+ {sp:'',tx:'（他焦黑的手向你伸来。周围的空气骤然灼热。记忆像潮水般涌来，又像沙子般流走。）'},
+ {sp:'bai',tx:'对，就是这样。忘掉它。忘掉邱文，忘掉地下室，忘掉那颗糖……'},
+ {sp:'bai',tx:'你只需要留下来。留下来，做我最听话的孩子。'},
+ {sp:'su',tx:'（有什么东西在心底拼命挣扎——不行，我还不能忘！）'}
+],options:[{tx:'（挣脱他的注视，冲出门）',next:'d2_basement'}]},
+d2_doubt:{bg:'bg-office',day:'Day2 · 白天',lines:[
+ {sp:'bai',tx:'（焦黑的面孔裂开一道缝隙，像是在笑）……聪明。可惜，聪明人，往往死得早。'},
+ {sp:'bai',tx:'去地下室吧，苏念。等你亲眼看过那些档案——你会回来，求我收留你的。'}
+],options:[{tx:'（转身冲向地下室）',next:'d2_basement'}]},
+d2_stall:{bg:'bg-office',day:'Day2 · 白天',lines:[
+ {sp:'su',tx:'（后退一步）我……我需要时间想想。'},
+ {sp:'bai',tx:'（轻声）当然。时间，我有很多。这栋楼里，最不缺的就是时间。'},
+ {sp:'bai',tx:'对了——B1的门，可别开太久。有些东西放出来，就收不回去了。'}
+],options:[{tx:'（退出办公室，攥紧铜钥匙）',next:'d2_basement'}]},
+d2_basement:{bg:'bg-basement',day:'Day2 · 白天',lines:[
+ {sp:'',tx:'（B1。铜钥匙转动，锈锁应声而开。消毒水与纸灰的气味扑面而来。）'},
+ {sp:'',tx:'（墙上是病房孩子们的照片，穿着编号病号服。照片里，孩子们都笑着——笑得空洞。）'},
+ {sp:'su',tx:'（桌上摊着一本烫金的记录册。）'},
+ {sp:'su',tx:'（念出声）「实验项目：记忆切除。对象编号 017，苏念。疗程：第七次。记忆清除率：96%。备注：该对象已出现对『家』的执念残留，建议加大剂量。」',flag:'su_nian',clue:{id:'su_nian',tx:'记录册：实验项目"记忆切除"，对象编号017，苏念（顾淮的前身）。疗程第七次，记忆清除率96%。备注：该对象已出现对"家"的执念残留。'}},
+ {sp:'su',tx:'（手在发抖）苏念……是我？我原来叫……苏念？'},
+ {sp:'qiu',tx:'（不知何时出现在身后，声音嘶哑）白守仁把整栋楼烧了，就是为了藏这本册子。'},
+ {sp:'qiu',tx:'（看着墙上编号023的照片，一滴泪从疤边滑落）我妹妹……也在这本册子里。',clue:{id:'qiu_sister',tx:'墙上编号023的照片是邱文的妹妹。白守仁骗他说妹妹得了怪病，住在这里能治好。'}},
+ {sp:'qiu',tx:'他骗我说，妹妹得了怪病，住在这里能治好。我信了他七十年，恨了自己七十年——原来，从来都不是我的错。',flag:'qiu_awake'},
+ {sp:'su',tx:'（记忆碎片涌来——白色房间、手术台、一个护士哭着说「对不起」……第七次疗程、第七次轮回、那颗糖……原来我拼命想记住的，是"家"。）',clue:{id:'ded2',tx:'推理：顾淮=苏念，第七病栋记忆切除实验的017号对象。第七次轮回=第七次疗程。那颗糖，是"家"的执念残留。',ded:true}}
+],options:[
+ {tx:'（握住他颤抖的手）',aff:{qiu:3},flag:'qiu_hold',next:'d2_basement2'},
+ {tx:'「不是你的错。」',aff:{qiu:1},flag:'qiu_word',next:'d2_basement2'},
+ {tx:'（沉默地站在他身边）',aff:{qiu:2},flag:'qiu_quiet',next:'d2_basement2'}
+]},
+d2_basement2:{bg:'bg-basement',day:'Day2 · 白天',lines:[
+ {sp:'qiu',cond:'qiu_hold',tx:'（他的手在你掌心里抖了一下，然后，紧紧反握住你。锅炉工粗糙的手指冰凉，却比火还烫。）'},
+ {sp:'qiu',cond:'qiu_word',tx:'（他苦笑）这句话，我听过太多次了。……但谢谢你，是第一个看着我的眼睛说的。'},
+ {sp:'qiu',cond:'qiu_quiet',tx:'（他沉默了很久。久到你以为他不会开口。然后他说）……走吧。别让这栋楼，连你一起吞了。'},
+ {sp:'chen',tx:'（忽然出现，声音颤抖）快走！白守仁要烧掉这里！他要烧掉所有证据——',flag:'chen_truth'},
+ {sp:'',tx:'（天花板裂缝渗出火光。整栋病栋开始震颤。你们冲出地下室，火已烧到走廊。）'}
+],options:[{tx:'（冲向燃烧的走廊）',next:'final'}]},
+final:{bg:'bg-fire',day:'终局',lines:[
+ {sp:'',tx:'（火焰冲天。白守仁的焦黑身影站在走廊尽头，张开双臂。）'},
+ {sp:'bai',tx:'苏念——留下来。留下来，你就永远是这栋楼里，最听话的孩子。'},
+ {sp:'',tx:'（火中浮现出许多身影：陈芸、小满、阿桃、老赵、邱文、林行、祁青。每个人都在喊你的名字。）'},
+ {sp:'lin',tx:'（火中大喊）喂！别信他！这栋楼的出口，从来就不在他那边——'},
+ {sp:'lin',tx:'（又补了一句）还有——出了这个副本，别死在下个副本里！老子等你来买情报！'},
+ {sp:'qi',tx:'（轻笑）他说得对。出口在我这边。当然——也可能是谎话。你猜？'},
+ {sp:'qi',tx:'……不过，我们这种人，总会再见的。能看穿我的骗子，这世上可没几个。'},
+ {sp:'qiu',tx:'（沉默地站在火墙边，朝你伸出手。他什么都没说。）'},
+ {sp:'qiu',tx:'（他张了张嘴，无声地说了两个字。像是……"再见"。）'},
+ {sp:'su',tx:'（七十年的大火、第七次轮回、七颗化掉的糖、还有这栋楼里，那几个不肯让我一个人死的家伙……一切都该有个了断了。）',clue:{id:'ded3',tx:'推理：要揭开全部真相，需要——铜钥匙(B1) + 祁青午夜警告 + 林行情报 + 邱文觉醒。四者齐备，才能冲进地下室，把罪证公之于众。',ded:true}},
+ {sp:'su',tx:'（这不止是一个副本。林行、祁青是轮回者，出了副本还会再见；邱文是跨副本BOSS，每次进入都会被覆盖记忆，离开后才会想起。……而我，也会在下一个副本里，等着解开"苏念"这个名字。）',clue:{id:'ded_flow',tx:'推理：无限流世界观——林行、祁青是与顾淮结缘的轮回者，未来副本还会相遇；邱文是跨副本BOSS，记忆会被副本NPC身份覆盖，离开后才会想起。',ded:true}}
+],options:[
+ {id:'A',tx:'冲向地下室，把所有真相公之于众',cond:'key_b1&&qi_warn&&lin_info&&qiu_awake',next:'ENDING'},
+ {id:'B',tx:'回头，抓住邱文的手',aff:{qiu:3},flag:'qiu_final',next:'ENDING'},
+ {id:'C',tx:'握住林行递来的手',aff:{lin:6},flag:'lin_final',next:'ENDING'},
+ {id:'D',tx:'抓住祁青的折扇',aff:{qi:4},flag:'qi_final',next:'ENDING'},
+ {id:'E',tx:'独自冲向出口',next:'ENDING'}
+]}
+};
+/* ============ 副本包（加新副本就在这里加一行） ============ */
+var COPIES={
+  ward7:{name:'第七病栋',scenes:SCENES,endings:ENDINGS}
+};
+function curCopy(){return COPIES[state.copyId]||COPIES.ward7;}
+function curScenes(){return curCopy().scenes;}
+function curEndings(){return curCopy().endings;}
+/* ============ 状态（存档分离：副本数据可变，存档数据永存） ============ */
+var state={aff:{lin:0,qi:0,qiu:0},flags:{},unlocks:{},seen:{},clues:{},scene:'p1',copyId:'ward7',cleared:[],clearedEnd:null};
+var cur='p1',lineIdx=0,fullTx='',typing=null,visibleOpts=[];
+function freshState(){return {aff:{lin:0,qi:0,qiu:0},flags:{},unlocks:{},seen:{},clues:{},scene:'p1',copyId:state.copyId,cleared:state.cleared,clearedEnd:null};}
+function save(){try{state.scene=cur;localStorage.setItem('lunhui7',JSON.stringify(state));}catch(e){}}
+function load(){try{var d=localStorage.getItem('lunhui7');if(d){var o=JSON.parse(d);state=o;if(!state.aff)state.aff={lin:0,qi:0,qiu:0};if(!state.flags)state.flags={};if(!state.unlocks)state.unlocks={};if(!state.seen)state.seen={};if(!state.clues)state.clues={};if(!state.cleared)state.cleared=[];if(!state.copyId)state.copyId='ward7';}}catch(e){}}
+/* ============ 界面切换 ============ */
+function switchScreen(id){closeProfile();closeClues();var map={title:'screen-title',game:'screen-game',gallery:'screen-gallery',endings:'screen-endings',ending:'screen-ending'};document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});document.getElementById(map[id]).classList.add('on');}
+function showTitle(){closePause();switchScreen('title');blip(400);updateClearCount();}
+function openPause(){if(cur==='ENDING')return;document.getElementById('pause').classList.add('on');}
+function closePause(){document.getElementById('pause').classList.remove('on');}
+function backTitle(){closePause();showTitle();}
+/* ============ 提示 & 音效 ============ */
+var soundOn=true,actx=null,toastTimer=null;
+function toggleSound(){soundOn=!soundOn;document.getElementById('soundBtn').textContent=soundOn?'音效：开':'音效：关';blip(600);}
+function blip(f,d){d=d||0.08;if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(0.05,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,actx.currentTime+d);o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2200);}
+/* ============ 线索 ============ */
+function addClue(c){if(!c||state.clues[c.id])return;state.clues[c.id]={tx:c.tx,ded:!!c.ded};var n=Object.keys(state.clues).length;document.getElementById('clueBtn').textContent='线索 '+n;showToast('📜 线索已记录');blip(600);save();}
+function openClues(){renderClues();document.getElementById('clues').classList.add('on');blip(400);}
+function closeClues(){document.getElementById('clues').classList.remove('on');}
+function renderClues(){
+ var clues=[],deds=[];
+ Object.keys(state.clues).forEach(function(id){var c=state.clues[id];(c.ded?deds:clues).push(c);});
+ var html='';
+ if(clues.length){html+='<div class="p-h" style="margin:8px 0 8px">线 索</div>'+clues.map(function(c){return '<div class="clue-item">'+c.tx+'</div>';}).join('');}
+ if(deds.length){html+='<div class="p-h" style="margin:18px 0 8px">推 理</div>'+deds.map(function(c){return '<div class="clue-item ded">🔍 '+c.tx+'</div>';}).join('');}
+ if(!html)html='<div class="clue-item">还没有收集到线索。多和楼里的人说说话，多翻翻档案吧。</div>';
+ document.getElementById('clueList').innerHTML=html;
+ document.getElementById('clueCount').textContent=Object.keys(state.clues).length;
+}
+/* ============ 好感 ============ */
+function updateHearts(){document.getElementById('hLin').textContent='♥'+state.aff.lin;document.getElementById('hQi').textContent='♥'+state.aff.qi;document.getElementById('hQiu').textContent='♥'+state.aff.qiu;}
+function addAff(o){var t=[];for(var k in o){state.aff[k]=(state.aff[k]||0)+o[k];t.push((o[k]>0?'+':'')+o[k]+' '+CHAR[k].n+' 好感');}var p=document.getElementById('affPop');p.textContent=t.join('　');p.classList.remove('show');void p.offsetWidth;p.classList.add('show');updateHearts();blip(760);}
+/* ============ 场景渲染 ============ */
+function evalCond(c){return c.split('&&').every(function(k){if(k[0]==='!')return !state.flags[k.slice(1)];return !!state.flags[k];});}
+function notifyProfile(fl){if(!fl)return;var owner=PROFILE_FLAG_OWNER[fl];if(owner)showToast('📖 '+CHAR[owner].n+' 的档案已更新');}
+function renderScene(id){
+ var sc=curScenes()[id];cur=id;
+ var g=document.getElementById('screen-game');
+ g.className='screen on '+sc.bg;
+ document.getElementById('dayLabel').textContent=curCopy().name+' · '+sc.day;
+ document.getElementById('options').innerHTML='';
+ document.getElementById('options').style.display='none';
+ updateHearts();
+ var ls=sc.lines.filter(function(l){return !l.cond||evalCond(l.cond);});
+ lineIdx=0;visibleOpts=[];
+ playLine(ls[0],ls);
+}
+function playLine(l,ls){
+ if(!ls)ls=curScenes()[cur].lines;
+ if(l.aff)addAff(l.aff);
+ if(l.flag){state.flags[l.flag]=1;notifyProfile(l.flag);}
+ if(l.unlock)state.unlocks[l.unlock]=1;
+ if(l.clue)addClue(l.clue);
+ var ch=CHAR[l.sp];
+ document.getElementById('portrait').innerHTML=ch?ch.art:CHAR.su.art;
+ var spk=document.getElementById('speaker');
+ if(ch){spk.textContent=ch.n;spk.style.color=ch.c;}
+ else{spk.textContent=l.sp===''?'——':l.sp;spk.style.color='#d8c8b0';}
+ fullTx=l.tx;
+ var el=document.getElementById('dtext');el.classList.remove('done');el.textContent='';
+ var i=0;if(typing)clearInterval(typing);
+ typing=setInterval(function(){i++;el.textContent=fullTx.slice(0,i);if(i>=fullTx.length){clearInterval(typing);typing=null;el.classList.add('done');}},24);
+}
+function onTapDialogue(){
+ blip(500,0.04);
+ if(typing){clearInterval(typing);typing=null;document.getElementById('dtext').textContent=fullTx;document.getElementById('dtext').classList.add('done');return;}
+ var sc=curScenes()[cur];
+ var ls=sc.lines.filter(function(l){return !l.cond||evalCond(l.cond);});
+ lineIdx++;
+ if(lineIdx<ls.length){playLine(ls[lineIdx],ls);}
+ else{showOptions(sc.options||[]);}
+}
+function showOptions(opts){
+ var box=document.getElementById('options');box.innerHTML='';
+ visibleOpts=opts.filter(function(o){return !o.cond||evalCond(o.cond);});
+ if(!visibleOpts.length)return;
+ visibleOpts.forEach(function(o,i){
+  var d=document.createElement('div');d.className='opt';d.textContent=o.tx;
+  d.onclick=function(){onOption(i);};box.appendChild(d);
+ });
+ box.style.display='flex';blip(300);
+}
+function onOption(i){
+ var o=visibleOpts[i];
+ if(o.aff)addAff(o.aff);
+ if(o.flag){state.flags[o.flag]=1;notifyProfile(o.flag);}
+ if(o.unlock)state.unlocks[o.unlock]=1;
+ if(o.clue)addClue(o.clue);
+ blip(400,0.06);
+ if(o.next==='ENDING'){showEnding(endingOf(o.id));}
+ else{renderScene(o.next);}
+ save();
+}
+function endingOf(c){
+ if(c==='A')return 'hidden';
+ if(c==='B')return state.aff.qiu>=10?'he_qiu':'be_mad';
+ if(c==='C')return state.aff.lin>=10?'he_lin':'be_ward';
+ if(c==='D')return state.aff.qi>=10?'he_qi':'be_lie';
+ if(c==='E')return state.flags.trust_director?'be_fire':(state.flags.key_b1?'ne':'be_ward');
+ return 'ne';
+}
+/* ============ 结局 ============ */
+function showEnding(id){
+ var e=curEndings()[id];state.seen[id]=1;save();
+ var g=document.getElementById('screen-ending');
+ g.className='screen on bg-end';
+ document.getElementById('eArt').innerHTML=e.art;
+ document.getElementById('eTag').textContent=e.tag;
+ document.getElementById('eTitle').textContent=e.title;
+ var box=document.getElementById('eParas');box.innerHTML='';
+ e.paras.forEach(function(p,i){
+  var d=document.createElement('div');d.className='e-para';d.textContent=p;box.appendChild(d);
+  setTimeout(function(){d.classList.add('on');blip(500,0.05);},500+i*1100);
+ });
+ document.querySelectorAll('.screen').forEach(function(s){if(s.id!=='screen-ending')s.classList.remove('on');});
+ g.classList.add('on');
+ if(['hidden','he_qiu','he_lin','he_qi','ne'].indexOf(id)>-1){
+  if(state.cleared.indexOf(state.copyId)===-1)state.cleared.push(state.copyId);
+  state.clearedEnd=id;save();
+  setTimeout(function(){showToast('✅ 副本通关！新副本入口已解锁');},1000);
+ }
+}
+/* ============ 图鉴 & 档案 ============ */
+function profileText(arr){var out=[];(arr||[]).forEach(function(e){if(!e.cond||state.flags[e.cond])out.push(e.tx);});return out;}
+function openProfile(k){
+ var c=CHAR[k],p=PROFILES[k];if(!c||!p)return;
+ document.getElementById('pArt').innerHTML=c.art;
+ document.getElementById('pName').textContent=c.n;
+ document.getElementById('pRole').textContent=profileText(p.role).join(' / ')||'未知';
+ var secs=[['pPersonality','性 格',p.personality],['pLikes','喜 好',p.likes],['pDislikes','厌 恶',p.dislikes],['pHabits','习 惯',p.habits],['pImpression','对主控的印象',p.impression]];
+ secs.forEach(function(s){
+  var el=document.getElementById(s[0]);var txt=profileText(s[2]);
+  var wrap=el.closest('.p-sec');
+  if(txt.length){wrap.style.display='';el.textContent=txt.join('\n');}
+  else{wrap.style.display='none';}
+ });
+ document.getElementById('profile').classList.add('on');blip(500);
+}
+function closeProfile(){document.getElementById('profile').classList.remove('on');}
+function openGallery(){switchScreen('gallery');renderGallery();}
+function renderGallery(){
+ var box=document.getElementById('gGrid');box.innerHTML='';
+ var order=['lin','qi','qiu','qiu_mad','su','chen','xiaoman','bai','cheng','laozhao','atao'];
+ order.forEach(function(k){
+  var c=CHAR[k],un=state.unlocks[k]||k==='su';
+  var d=document.createElement('div');d.className='g-card'+(un?'':' locked');
+  d.innerHTML='<div class="g-art">'+(un?c.art:'<svg viewBox="0 0 600 760" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="760" fill="#141018"/><text x="300" y="400" text-anchor="middle" font-size="40" fill="#4a3a4a" font-family="serif">？</text></svg>')+'</div><div class="g-name">'+(un?c.n:'？？？')+'</div>'+(un?'<div class="g-desc">'+c.bio+'</div>':'');
+  if(un){d.onclick=function(){openProfile(k);};}
+  else{d.onclick=function(){blip(200);showToast('尚未遇见此角色');};}
+  box.appendChild(d);
+ });
+}
+function openEndings(){switchScreen('endings');renderEndings();}
+function renderEndings(){
+ var box=document.getElementById('eGrid');box.innerHTML='';
+ Object.keys(curEndings()).forEach(function(k){
+  var e=curEndings()[k],un=state.seen[k];
+  var d=document.createElement('div');d.className='g-card'+(un?'':' locked');
+  d.innerHTML='<div class="g-art">'+(un?e.art:'<svg viewBox="0 0 600 760" xmlns="http://www.w3.org/2000/svg"><rect width="600" height="760" fill="#141018"/><text x="300" y="400" text-anchor="middle" font-size="40" fill="#4a3a4a" font-family="serif">？</text></svg>')+'</div><div class="g-name">'+(un?e.title:'？？？')+'</div>'+(un?'<div class="g-desc">'+e.tag+'</div>':'');
+  if(!un){d.onclick=function(){blip(200);showToast('尚未达成此结局');};}
+  box.appendChild(d);
+ });
+}
+/* ============ 副本进度 ============ */
+function updateClearCount(){var el=document.getElementById('clearCount');if(el)el.textContent=(state.cleared||[]).length;}
+function showCopies(){
+ var list=(state.cleared||[]).map(function(id){return '✅ '+COPIES[id].name;}).join('\n')||'（还没有通关副本）';
+ var all=Object.keys(COPIES).map(function(id){return ((state.cleared||[]).indexOf(id)>-1?'✅':'🔒')+' '+COPIES[id].name;}).join('\n');
+ alert('📦 副本列表：\n'+all+'\n\n你已通关：\n'+list+'\n\n更新方法：作者在代码 COPIES 里加新副本后，你刷新页面即可看到新副本入口。');
+}
+/* ============ 开始/继续（新游戏不删旧档案） ============ */
+function newGame(){
+ var keep={unlocks:state.unlocks,seen:state.seen,cleared:state.cleared,copyId:state.copyId};
+ state=freshState();
+ for(var k in keep)state[k]=keep[k];
+ switchScreen('game');
+ document.getElementById('clueBtn').textContent='线索 0';
+ renderScene('p1');save();blip(500);
+}
+function continueGame(){load();if(state.scene&&curScenes()[state.scene]){switchScreen('game');var n=Object.keys(state.clues||{}).length;document.getElementById('clueBtn').textContent='线索 '+n;renderScene(state.scene);}else{showToast('没有存档，请先开始新游戏');}}
+function saveManual(){save();blip(400);showToast('进度已保存');}
+/* ============ PWA 注册（https 下生效，本地 file:// 自动跳过） ============ */
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){try{navigator.serviceWorker.register('sw.js');}catch(e){}}
+/* 初始化 */
+load();updateClearCount();
+</script>
+</body>
+</html>
